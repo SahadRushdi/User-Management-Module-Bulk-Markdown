@@ -1,0 +1,32 @@
+@startuml
+!theme spacelab
+
+title User Login Flow
+
+actor User
+participant "Mobile App" as App
+participant "Backend API" as API
+database "Database" as DB
+
+User -> App: Enter credentials
+App -> API: POST /api/auth/login\n(username, password)
+activate API
+
+API -> DB: SELECT user WHERE username=...
+activate DB
+DB --> API: User record (with hashed password)
+deactivate DB
+
+API -> API: Verify password hash
+alt Credentials Valid
+    API -> API: Generate JWT
+    API --> App: 200 OK\n{ "token": "..." }
+    App --> User: Display "Login Successful"
+else Credentials Invalid
+    API --> App: 401 Unauthorized\n{ "error": "Invalid credentials" }
+    App --> User: Display "Login Failed"
+end
+
+deactivate API
+
+@enduml
